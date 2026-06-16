@@ -5,7 +5,9 @@ import (
 	"time"
 )
 
-// SearchOptions 包含 SEARCH 命令的选项。
+// SearchOptions 包含 SEARCH 命令的可选参数（RFC 9051 第 6.3.4 节）。
+// 用于控制搜索结果的返回格式（最小值、最大值、计数等）。
+// ReturnSave 要求 SEARCHRES 扩展（RFC 5182）。
 type SearchOptions struct {
 	// 需要 IMAP4rev2 或 ESEARCH
 	ReturnMin   bool // 返回最小值
@@ -16,7 +18,10 @@ type SearchOptions struct {
 	ReturnSave bool // 保存搜索结果
 }
 
-// SearchCriteria 表示 SEARCH 命令的搜索条件。
+// SearchCriteria 表示 SEARCH 命令的搜索条件（RFC 9051 第 6.3.4 节）。
+// 当多个字段同时填充时，结果为所有条件的交集（AND 逻辑）。
+// Not 和 Or 字段支持复杂的布尔组合（NOT 和 OR 逻辑）。
+// ModSeq 字段要求 CONDSTORE 扩展（RFC 7162）。
 //
 // 当多个字段被填充时，结果是符合所有条件消息的交集（"与" 操作）。
 //
@@ -132,12 +137,15 @@ func intersectBefore(t1, t2 time.Time) time.Time {
 	}
 }
 
-// SearchCriteriaHeaderField 表示邮件头的键值对字段。
+// SearchCriteriaHeaderField 表示邮件头搜索的键值对条件。
+// 用于按指定的邮件头字段和值进行匹配。
 type SearchCriteriaHeaderField struct {
 	Key, Value string // 键和值
 }
 
-// SearchCriteriaModSeq 表示 ModSeq 条件。
+// SearchCriteriaModSeq 表示基于修改序列号（ModSeq）的搜索条件。
+// 要求 CONDSTORE 扩展（RFC 7162）。
+// MetadataName 和 MetadataType 用于基于 METADATA 的搜索。
 //
 // 字段：
 // - ModSeq: 条件的 ModSeq 值。
@@ -149,7 +157,7 @@ type SearchCriteriaModSeq struct {
 	MetadataType SearchCriteriaMetadataType
 }
 
-// SearchCriteriaMetadataType 表示元数据类型。
+// SearchCriteriaMetadataType 表示 CONDSTORE 搜索中元数据的可见性类型。
 type SearchCriteriaMetadataType string
 
 const (
@@ -158,7 +166,9 @@ const (
 	SearchCriteriaMetadataShared  SearchCriteriaMetadataType = "共享"
 )
 
-// SearchData 表示 SEARCH 命令返回的数据。
+// SearchData 是 SEARCH 命令返回的搜索结果数据。
+// All 字段包含匹配消息的编号集合，Min/Max/Count 为可选统计信息。
+// ESEARCH 扩展（RFC 4731，已纳入 IMAP4rev2）支持 UID 模式和完善的返回选项。
 type SearchData struct {
 	All NumSet // 所有结果
 

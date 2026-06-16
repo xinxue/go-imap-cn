@@ -26,14 +26,16 @@ func (c *Client) thread(numKind imapwire.NumKind, options *ThreadOptions) *Threa
 	return cmd
 }
 
-// Thread 方法，发送 THREAD 命令
-// 该命令需要支持 THREAD 扩展
+// Thread 发送 THREAD 命令（RFC 5256）。
+// 使用指定的线程算法对消息进行线索化处理。
+//
+// 此命令需要支持 THREAD 扩展。
 func (c *Client) Thread(options *ThreadOptions) *ThreadCommand {
 	return c.thread(imapwire.NumKindSeq, options)
 }
 
-// UIDThread 方法，发送 UID THREAD 命令
-// 参见 Thread 方法
+// UIDThread 发送 UID THREAD 命令（RFC 5256）。
+// 与 Thread 类似，但使用 UID 进行线索化。
 func (c *Client) UIDThread(options *ThreadOptions) *ThreadCommand {
 	return c.thread(imapwire.NumKindUID, options)
 }

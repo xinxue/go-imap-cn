@@ -50,7 +50,9 @@ func (options *GetMetadataOptions) names() []string {
 	return l
 }
 
-// GetMetadata 发送 GETMETADATA 命令。
+// GetMetadata 发送 GETMETADATA 命令（RFC 5464）。
+// 获取指定邮箱的元数据条目。entries 为要查询的条目名称列表。
+// options 可指定最大大小限制和获取深度。
 //
 // 此命令要求支持 METADATA 或 METADATA-SERVER 扩展。
 func (c *Client) GetMetadata(mailbox string, entries []string, options *GetMetadataOptions) *GetMetadataCommand {
@@ -78,9 +80,9 @@ func (c *Client) GetMetadata(mailbox string, entries []string, options *GetMetad
 	return cmd
 }
 
-// SetMetadata 发送 SETMETADATA 命令。
-//
-// 要删除条目，请将其设置为 nil。
+// SetMetadata 发送 SETMETADATA 命令（RFC 5464）。
+// 设置或删除邮箱的元数据条目。
+// 将条目的值设为 nil 可删除该条目。
 //
 // 此命令要求支持 METADATA 或 METADATA-SERVER 扩展。
 func (c *Client) SetMetadata(mailbox string, entries map[string]*[]byte) *Command {

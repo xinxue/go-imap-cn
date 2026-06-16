@@ -62,16 +62,16 @@ func (c *Client) handleSort() error {
 	return nil
 }
 
-// Sort 发送一个 SORT 命令。
+// Sort 发送 SORT 命令（RFC 5256）。
+// 对搜索结果进行排序，返回排序后的消息序列号列表。
 //
 // 此命令需要支持 SORT 扩展。
 func (c *Client) Sort(options *SortOptions) *SortCommand {
 	return c.sort(imapwire.NumKindSeq, options) // 调用 sort 方法
 }
 
-// UIDSort 发送一个 UID SORT 命令。
-//
-// 参见 Sort。
+// UIDSort 发送 UID SORT 命令（RFC 5256）。
+// 与 Sort 类似，但返回排序后的 UID 列表。
 func (c *Client) UIDSort(options *SortOptions) *SortCommand {
 	return c.sort(imapwire.NumKindUID, options) // 调用 sort 方法
 }

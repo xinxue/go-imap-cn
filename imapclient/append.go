@@ -7,11 +7,11 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal"
 )
 
-// Append 发送 APPEND 命令。
+// Append 发送 APPEND 命令（RFC 9051 第 6.3.11 节）。
+// 将新消息追加到指定邮箱。调用者必须通过返回的 AppendCommand
+// 写入消息内容，然后调用 Close 方法完成命令。
 //
-// 调用者必须调用 AppendCommand.Close 方法。
-//
-// options 是可选的。
+// options 为 nil 时使用默认值。
 func (c *Client) Append(mailbox string, size int64, options *imap.AppendOptions) *AppendCommand {
 	cmd := &AppendCommand{}
 	cmd.enc = c.beginCommand("APPEND", cmd) // 开始 APPEND 命令
@@ -30,9 +30,9 @@ func (c *Client) Append(mailbox string, size int64, options *imap.AppendOptions)
 	return cmd
 }
 
-// AppendCommand 是一个 APPEND 命令。
-//
-// 调用者必须写入消息内容，然后调用 Close 方法。
+// AppendCommand 是 APPEND 命令的结构体。
+// 调用者必须先使用 Write 写入完整消息内容，再调用 Close 完成发送，
+// 最后通过 Wait 获取服务器返回的 UID 信息。
 type AppendCommand struct {
 	commandBase
 	enc  *commandEncoder // 命令编码器

@@ -1,4 +1,15 @@
-// 包 imapserver 实现了一个 IMAP 服务器。
+// Package imapserver 实现了一个 IMAP4rev2 服务器框架（RFC 9051）。
+//
+// 本包提供了可扩展的 IMAP 服务器核心，处理协议的连接管理、命令解析和响应编码。
+// 实际的邮箱和消息存储由 Session 接口的实现者提供。
+//
+// 支持的扩展（当对应的 Session 接口被实现时）：
+//   - NAMESPACE (RFC 2342)：实现 SessionNamespace 接口
+//   - MOVE (RFC 6851)：实现 SessionMove 接口
+//   - UNAUTHENTICATE (RFC 8437)：实现 SessionUnauthenticate 接口
+//   - SASL 认证：实现 SessionSASL 接口
+//
+// 使用示例参见 cmd/imapmemserver。
 package imapserver
 
 import (
@@ -21,9 +32,9 @@ type Logger interface {
 	Printf(format string, args ...interface{})
 }
 
-// Options 包含服务器选项。
-//
-// 唯一必需的字段是 NewSession。
+// Options 包含 IMAP 服务器的配置选项。
+// 唯一必需的字段是 NewSession，在每次客户端连接时被调用以创建新会话。
+// Caps 字段指定服务器支持的能力集，TLSConfig 用于 STARTTLS。
 type Options struct {
 	// NewSession 在客户端连接时被调用。
 	NewSession func(*Conn) (Session, *GreetingData, error)
@@ -72,7 +83,9 @@ func (options *Options) caps() imap.CapSet {
 	return imap.CapSet{imap.CapIMAP4rev1: {}}
 }
 
-// Server 是一个 IMAP 服务器。
+// Server 是 IMAP 服务器的主结构体。
+// 管理多个网络监听器和活动连接。通过 New 创建，使用 Serve/ListenAndServe/ListenAndServeTLS 启动。
+// 可通过 Close 安全关闭所有连接。
 type Server struct {
 	options Options
 

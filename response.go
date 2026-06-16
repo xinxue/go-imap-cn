@@ -5,7 +5,8 @@ import (
 	"strings"
 )
 
-// StatusResponseType 是一种通用状态响应类型。
+// StatusResponseType 是 IMAP 状态响应的类型（RFC 9051 第 7.1 节）。
+// 状态响应用于告知客户端命令的执行结果。
 type StatusResponseType string
 
 const (
@@ -16,7 +17,8 @@ const (
 	StatusResponseTypeBye     StatusResponseType = "BYE"     // 表示会话结束
 )
 
-// ResponseCode 是一种响应代码。
+// ResponseCode 是 IMAP 状态响应的附加代码（RFC 9051 第 7.1 节）。
+// 响应代码提供比简单的 OK/NO/BAD 更详细的执行信息。
 type ResponseCode string
 
 const (
@@ -51,7 +53,7 @@ const (
 	ResponseCodeTooBig ResponseCode = "TOOBIG" // 太大
 )
 
-// StatusResponse 是一种通用状态响应。
+// StatusResponse 是 IMAP 状态响应，由标签、类型、可选的响应代码和文本组成。
 //
 // 参见 RFC 9051 第 7.1 节。
 type StatusResponse struct {
@@ -60,7 +62,8 @@ type StatusResponse struct {
 	Text string             // 额外信息
 }
 
-// Error 是由状态响应引起的 IMAP 错误。
+// Error 是由 IMAP 状态响应（NO 或 BAD）引起的错误类型。
+// 该类型包装了 StatusResponse，实现了 Go 的 error 接口。
 type Error StatusResponse
 
 var _ error = (*Error)(nil)

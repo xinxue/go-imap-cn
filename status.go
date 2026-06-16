@@ -1,6 +1,8 @@
 package imap
 
-// StatusOptions 包含 STATUS 命令的选项。
+// StatusOptions 包含 STATUS 命令的可选查询项（RFC 9051 第 6.3.10 节）。
+// 每个布尔字段对应一个可查询的邮箱状态属性。
+// NumDeleted 要求 IMAP4rev2 或 QUOTA，Size 要求 IMAP4rev2 或 STATUS=SIZE。
 type StatusOptions struct {
 	NumMessages bool // 是否返回邮箱中的邮件数量
 	UIDNext     bool // 是否返回下一个可用的 UID
@@ -14,9 +16,8 @@ type StatusOptions struct {
 	HighestModSeq  bool // 是否返回最高的修改序列号，要求 CONDSTORE
 }
 
-// StatusData 是 STATUS 命令返回的数据。
-//
-// 邮箱名称始终会填充，其他字段是可选的。
+// StatusData 是 STATUS 命令返回的邮箱状态数据（RFC 9051 第 6.3.10 节）。
+// Mailbox 字段始终填充，其余字段根据 StatusOptions 中请求的项选择性返回。
 type StatusData struct {
 	Mailbox string // 邮箱名称
 

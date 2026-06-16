@@ -1,3 +1,4 @@
+// Package imapserver 处理 EXPUNGE 和 UID EXPUNGE 命令的服务器端实现。
 package imapserver
 
 import (

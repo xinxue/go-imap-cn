@@ -1,3 +1,4 @@
+// Package internal 提供 SASL（简单认证与安全层）相关的内部工具函数。
 package internal
 
 import (

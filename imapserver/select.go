@@ -1,3 +1,4 @@
+// Package imapserver 处理 SELECT、EXAMINE、UNSELECT 和 CLOSE 命令的服务器端实现。
 package imapserver
 
 import (

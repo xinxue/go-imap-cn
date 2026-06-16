@@ -8,7 +8,8 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// MyRights 发送 MYRIGHTS 命令。
+// MyRights 发送 MYRIGHTS 命令（RFC 4314）。
+// 查询当前认证用户对指定邮箱拥有的权限。
 //
 // 此命令需要支持 ACL 扩展。
 func (c *Client) MyRights(mailbox string) *MyRightsCommand {
@@ -19,7 +20,9 @@ func (c *Client) MyRights(mailbox string) *MyRightsCommand {
 	return cmd
 }
 
-// SetACL 发送 SETACL 命令。
+// SetACL 发送 SETACL 命令（RFC 4314）。
+// 设置指定权限标识符对邮箱的访问权限。
+// rm 为权限修改方式（替换/添加/删除），rs 为权限集。
 //
 // 此命令需要支持 ACL 扩展。
 func (c *Client) SetACL(mailbox string, ri imap.RightsIdentifier, rm imap.RightModification, rs imap.RightSet) *SetACLCommand {
@@ -31,7 +34,7 @@ func (c *Client) SetACL(mailbox string, ri imap.RightsIdentifier, rm imap.RightM
 	return cmd
 }
 
-// SetACLCommand 是一个 SETACL 命令。
+// SetACLCommand 是 SETACL 命令的结构体。通过 Wait 方法阻塞等待命令完成。
 type SetACLCommand struct {
 	commandBase
 }
@@ -41,7 +44,8 @@ func (cmd *SetACLCommand) Wait() error {
 	return cmd.wait()
 }
 
-// GetACL 发送 GETACL 命令。
+// GetACL 发送 GETACL 命令（RFC 4314）。
+// 获取邮箱的完整访问控制列表。
 //
 // 此命令需要支持 ACL 扩展。
 func (c *Client) GetACL(mailbox string) *GetACLCommand {
@@ -52,7 +56,7 @@ func (c *Client) GetACL(mailbox string) *GetACLCommand {
 	return cmd
 }
 
-// GetACLCommand 是一个 GETACL 命令。
+// GetACLCommand 是 GETACL 命令的结构体。Wait 返回邮箱的 ACL 数据。
 type GetACLCommand struct {
 	commandBase
 	data GetACLData
@@ -87,7 +91,7 @@ func (c *Client) handleGetACL() error {
 	return nil
 }
 
-// MyRightsCommand 是一个 MYRIGHTS 命令。
+// MyRightsCommand 是 MYRIGHTS 命令的结构体。Wait 返回当前用户的权限数据。
 type MyRightsCommand struct {
 	commandBase
 	data MyRightsData

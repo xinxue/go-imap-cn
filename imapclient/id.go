@@ -7,9 +7,11 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// ID 发送 ID 命令。
+// ID 发送 ID 命令（RFC 2971）。
+// 交换客户端和服务器之间的身份信息。
+// idData 为 nil 时发送 NIL（表示不提供身份信息）。
 //
-// ID 命令在 RFC 2971 中引入。它需要支持 ID 扩展。
+// 此命令需要支持 ID 扩展。
 //
 // 一个 ID 命令的示例：
 //

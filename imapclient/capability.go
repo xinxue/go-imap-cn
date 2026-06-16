@@ -7,7 +7,9 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// Capability 发送 CAPABILITY 命令。
+// Capability 发送 CAPABILITY 命令（RFC 9051 第 6.2.1 节）。
+// 查询服务器支持的能力列表。返回的 CapabilityCommand 的 Wait 方法
+// 会返回服务器的能力集合。
 func (c *Client) Capability() *CapabilityCommand {
 	cmd := &CapabilityCommand{}
 	c.beginCommand("CAPABILITY", cmd).end() // 开始 CAPABILITY 命令并结束

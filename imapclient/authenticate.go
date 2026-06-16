@@ -9,9 +9,11 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal"
 )
 
-// Authenticate 发送 AUTHENTICATE 命令。
+// Authenticate 发送 AUTHENTICATE 命令（RFC 9051 第 6.2.2 节）。
+// 使用 SASL 机制进行身份认证。与其他命令不同，此方法会阻塞，
+// 直到整个 SASL 交换过程完成。
 //
-// 与其他命令不同，此方法会阻塞，直到 SASL 交换完成。
+// saslClient 为实现了 SASL 客户端接口的认证器。
 func (c *Client) Authenticate(saslClient sasl.Client) error {
 	mech, initialResp, err := saslClient.Start() // 启动 SASL 认证
 	if err != nil {
@@ -87,7 +89,8 @@ func (c *Client) writeSASLResp(resp []byte) error {
 	return nil
 }
 
-// Unauthenticate 发送 UNAUTHENTICATE 命令。
+// Unauthenticate 发送 UNAUTHENTICATE 命令（RFC 8437）。
+// 将连接状态从已认证恢复到未认证，清除所有启用的扩展。
 //
 // 此命令需要支持 UNAUTHENTICATE 扩展。
 func (c *Client) Unauthenticate() *Command {

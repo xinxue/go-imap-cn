@@ -4,16 +4,9 @@ import (
 	"github.com/luhaoyun888/go-imap-cn"
 )
 
-// Create 发送 CREATE 命令，用于创建新的邮箱。
-// 参数：
-//
-//	mailbox - 要创建的邮箱名称。
-//	options - 创建选项，指向 imap.CreateOptions 结构体。
-//	          nil 值的选项指针等同于零值选项。
-//
-// 返回值：
-//
-//	*Command - CREATE 命令的实例，用于后续操作。
+// Create 发送 CREATE 命令（RFC 9051 第 6.3.3 节）。
+// 在服务器上创建新邮箱。options 中的 SpecialUse 字段
+// 可指定特殊用途属性（需 CREATE-SPECIAL-USE 扩展，RFC 6154）。
 func (c *Client) Create(mailbox string, options *imap.CreateOptions) *Command {
 	cmd := &Command{}                    // 创建一个新的 Command 实例
 	enc := c.beginCommand("CREATE", cmd) // 开始 CREATE 命令

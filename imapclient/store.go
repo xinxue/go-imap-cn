@@ -7,11 +7,13 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// Store 发送一个 STORE 命令。
+// Store 发送 STORE 命令（RFC 9051 第 6.3.5 节）。
+// 修改指定消息的标志。store 指定标志操作（设置/添加/删除），
+// options 可包含 UnchangedSince 用于条件存储（CONDSTORE，RFC 7162）。
+// 返回的 FetchCommand 包含服务器返回的更新后标志值
+// （除非 StoreFlags.Silent 为 true）。
 //
-// 除非 StoreFlags.Silent 被设置，服务器将返回更新后的值。
-//
-// nil 的 options 指针等同于零选项值。
+// nil 的 options 等同于零值。
 func (c *Client) Store(numSet imap.NumSet, store *imap.StoreFlags, options *imap.StoreOptions) *FetchCommand {
 	cmd := &FetchCommand{
 		numSet: numSet,

@@ -54,13 +54,11 @@ func getReturnOpts(options *imap.ListOptions) []string {
 	return l
 }
 
-// List 发送 LIST 命令。
+// List 发送 LIST 命令（RFC 9051 第 6.3.9 节）。
+// 查询服务器上的邮箱列表。ref 为参考名称，pattern 为匹配模式。
+// 调用者必须完全消费返回的 ListCommand（通过 Next/Close/Collect）。
 //
-// 调用者必须完全消费 ListCommand。一个简单的方法是延迟调用 ListCommand.Close。
-//
-// nil 的 options 指针等同于零选项值。
-//
-// 非零的选项值要求支持 IMAP4rev2 或 LIST-EXTENDED 扩展。
+// nil 的 options 等同于零值。非零选项要求 IMAP4rev2 或 LIST-EXTENDED（RFC 5258）。
 func (c *Client) List(ref, pattern string, options *imap.ListOptions) *ListCommand {
 	cmd := &ListCommand{
 		mailboxes:    make(chan *imap.ListData, 64),

@@ -5,9 +5,9 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// Move 发送 MOVE 命令。
-//
-// 如果服务器不支持 IMAP4rev2 或 MOVE 扩展，则使用 COPY + STORE + EXPUNGE 命令作为回退方案。
+// Move 发送 MOVE 命令（RFC 6851，已纳入 IMAP4rev2）。
+// 将消息从当前邮箱移动到目标邮箱。
+// 如果服务器不支持 MOVE，则自动回退为 COPY + STORE \Deleted + EXPUNGE。
 func (c *Client) Move(numSet imap.NumSet, mailbox string) *MoveCommand {
 	// 如果服务器不支持 MOVE，则回退到 [UID] COPY，
 	// [UID] STORE +FLAGS.SILENT \Deleted 和 [UID] EXPUNGE

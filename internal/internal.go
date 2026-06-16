@@ -1,3 +1,12 @@
+// Package internal 提供 go-imap-cn 库内部使用的公共工具函数和常量。
+//
+// 包含 IMAP 协议中常用的解码与规范化逻辑：
+//   - 日期时间与日期的解析（RFC 9051 date-time/date 语法）
+//   - 标志（Flag）和邮箱属性（MailboxAttr）的解析与大小写规范化
+//   - SASL 认证数据的编解码
+//   - ACL 权限字符串的格式化
+//
+// 这些函数被库中的其他包共享使用，不对外暴露。
 package internal
 
 import (

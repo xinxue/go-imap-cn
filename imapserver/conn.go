@@ -31,7 +31,9 @@ var internalServerErrorResp = &imap.StatusResponse{
 	Text: "内部服务器错误",
 }
 
-// Conn 代表与 IMAP 服务器的连接。
+// Conn 表示一个客户端到 IMAP 服务器的连接。
+// 处理 IMAP 协议的读取、命令解析和响应发送。内部使用 bufio 进行缓冲 I/O，
+// 通过 imapwire 包进行协议编码/解码。
 type Conn struct {
 	server   *Server       // 服务器实例
 	br       *bufio.Reader // 输入缓冲区
@@ -82,7 +84,8 @@ func (c *Conn) Bye(text string) error {
 	return closeErr // 返回关闭错误
 }
 
-// serve 处理IMAP连接的主要逻辑。
+// serve 是连接的主循环。它创建会话、发送问候语、进入命令读取循环。
+// 在连接关闭或发生致命错误时退出。使用 defer + recover 处理 panic。
 func (c *Conn) serve() {
 	defer func() {
 		if v := recover(); v != nil {

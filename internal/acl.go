@@ -1,3 +1,4 @@
+// Package internal 提供 ACL（访问控制列表）相关的内部工具函数。
 package internal
 
 import (

@@ -1,6 +1,7 @@
 package imap
 
-// IDData 表示客户端身份信息。
+// IDData 表示 ID 命令（RFC 2971）中的客户端或服务器身份信息。
+// 每个字段对应 ID 扩展中定义的标准键。
 type IDData struct {
 	Name        string // 客户端名称
 	Version     string // 客户端版本

@@ -72,18 +72,15 @@ func (c *Client) search(numKind imapwire.NumKind, criteria *imap.SearchCriteria,
 	return cmd
 }
 
-// Search方法，发送一个SEARCH命令
-// criteria: 搜索条件
-// options: 搜索选项
-// 返回值: 返回一个SearchCommand结构体指针
+// Search 发送 SEARCH 命令（RFC 9051 第 6.3.4 节）。
+// 搜索匹配指定条件的消息，返回消息序列号。
+// criteria 定义搜索条件，options 控制返回格式。
 func (c *Client) Search(criteria *imap.SearchCriteria, options *imap.SearchOptions) *SearchCommand {
 	return c.search(imapwire.NumKindSeq, criteria, options)
 }
 
-// UIDSearch方法，发送一个UID SEARCH命令
-// criteria: 搜索条件
-// options: 搜索选项
-// 返回值: 返回一个SearchCommand结构体指针
+// UIDSearch 发送 UID SEARCH 命令（RFC 9051 第 6.3.4 节）。
+// 与 Search 类似，但返回 UID 而非序列号。
 func (c *Client) UIDSearch(criteria *imap.SearchCriteria, options *imap.SearchOptions) *SearchCommand {
 	return c.search(imapwire.NumKindUID, criteria, options)
 }

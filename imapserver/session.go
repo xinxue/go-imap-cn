@@ -1,4 +1,5 @@
-// 包 imapserver 实现了一个 IMAP 服务器。
+// Package imapserver 定义 IMAP 服务器的会话接口。
+// Session 是任何 IMAP 服务器实现必须满足的核心接口。
 package imapserver
 
 import (
@@ -49,7 +50,10 @@ func (kind NumKind) wire() imapwire.NumKind {
 	return imapwire.NumKind(kind)
 }
 
-// Session 是一个 IMAP 会话接口。
+// Session 是 IMAP 服务器会话的核心接口。
+// 实现了 RFC 9051 定义的 IMAP4rev2 所有命令。
+// 会话的生命周期：创建 -> 登录/认证 -> 选择邮箱 -> 操作消息 -> 关闭。
+// 所有方法必须是并发安全的（服务器可能在单个连接上复用多个命令）。
 type Session interface {
 	Close() error // 关闭会话
 
@@ -78,7 +82,7 @@ type Session interface {
 	Copy(numSet imap.NumSet, dest string) (*imap.CopyData, error)                                              // 复制邮件
 }
 
-// SessionNamespace 是一个支持 NAMESPACE 的 IMAP 会话。
+// SessionNamespace 是扩展的 Session 接口，增加了 NAMESPACE 命令支持（RFC 2342）。
 type SessionNamespace interface {
 	Session
 
@@ -86,7 +90,7 @@ type SessionNamespace interface {
 	Namespace() (*imap.NamespaceData, error) // 获取命名空间
 }
 
-// SessionMove 是一个支持 MOVE 的 IMAP 会话。
+// SessionMove 是扩展的 Session 接口，增加了 MOVE 命令支持（RFC 6851）。
 type SessionMove interface {
 	Session
 
@@ -94,21 +98,24 @@ type SessionMove interface {
 	Move(w *MoveWriter, numSet imap.NumSet, dest string) error // 移动邮件
 }
 
-// SessionIMAP4rev2 是一个支持 IMAP4rev2 的 IMAP 会话。
+// SessionIMAP4rev2 组合了 Session、SessionNamespace 和 SessionMove，
+// 是完整的 IMAP4rev2 会话接口。
 type SessionIMAP4rev2 interface {
 	Session
 	SessionNamespace
 	SessionMove
 }
 
-// SessionSASL 是一个支持其自己 SASL 认证机制的 IMAP 会话。
+// SessionSASL 是扩展的 Session 接口，支持自定义 SASL 认证机制。
+// 通过 AuthenticateMechanisms 公布支持的机制列表，
+// 通过 Authenticate 创建 SASL 服务端进行认证交换。
 type SessionSASL interface {
 	Session
 	AuthenticateMechanisms() []string              // 获取支持的认证机制
 	Authenticate(mech string) (sasl.Server, error) // 执行认证
 }
 
-// SessionUnauthenticate 是一个支持 UNAUTHENTICATE 的 IMAP 会话。
+// SessionUnauthenticate 是扩展的 Session 接口，增加了 UNAUTHENTICATE 命令支持（RFC 8437）。
 type SessionUnauthenticate interface {
 	Session
 

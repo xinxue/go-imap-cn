@@ -49,7 +49,8 @@ var dialer = &net.Dialer{
 	Timeout: 30 * time.Second, // 连接超时
 }
 
-// SelectedMailbox 包含当前选择的邮箱的元数据。
+// SelectedMailbox 包含当前选中的邮箱的元数据快照。
+// 当服务器发送单方面更新时，此结构体可能被替换为新版本。
 type SelectedMailbox struct {
 	Name           string      // 邮箱名称
 	NumMessages    uint32      // 邮件数量
@@ -63,7 +64,9 @@ func (mbox *SelectedMailbox) copy() *SelectedMailbox {
 	return &copy
 }
 
-// Options 包含客户端的选项。
+// Options 包含 IMAP 客户端的配置选项。
+// TLSConfig 用于 TLS 连接配置，DebugWriter 用于调试日志（注意可能包含敏感信息），
+// UnilateralDataHandler 处理服务器推送的单方面数据，WordDecoder 用于 RFC 2047 编码字符串的解码。
 type Options struct {
 	// 用于 DialTLS 和 DialStartTLS 的 TLS 配置。如果为 nil，则使用默认配置。
 	TLSConfig *tls.Config
@@ -131,15 +134,13 @@ func (options *Options) tlsConfig() *tls.Config {
 	}
 }
 
-// Client 是一个 IMAP 客户端。
+// Client 是 IMAP 客户端主结构体。
 //
-// IMAP 命令作为方法暴露。这些方法将在命令发送到服务器后阻塞，但不会阻塞直到服务器发送响应。
-// 它们返回一个命令结构，可用于等待服务器响应。这可以用于并发执行多个命令，
-// 但必须小心以避免歧义。请参阅 RFC 9051 第 5.5 节。
+// 命令方法（如 Fetch、Search 等）在命令发送后立即返回，不等待服务器响应。
+// 返回的命令结构体提供 Wait 方法供调用者阻塞等待结果。支持命令流水线化（RFC 9051 第 5.5 节）。
 //
-// 客户端可以安全地在多个 goroutine 中使用，
-// 但这并不保证任何命令的顺序，并且受到命令流水线的相同限制（请参见上文）。
-// 此外，一些命令（例如 StartTLS、Authenticate、Idle）在执行期间会阻塞客户端。
+// 并发安全：Client 可安全地在多个 goroutine 中使用，但受限于 IMAP 命令流水线的限制。
+// 某些命令（StartTLS、Authenticate、Idle）会阻塞整个客户端。
 type Client struct {
 	conn     net.Conn
 	options  Options
@@ -168,10 +169,8 @@ type Client struct {
 }
 
 // New 创建一个新的 IMAP 客户端。
-//
-// 此函数不执行 I/O。
-//
-// nil 选项指针等效于零选项值。
+// 此函数不执行 I/O，仅初始化客户端结构体并启动后台读取 goroutine。
+// nil 的 options 等同于零值。
 func New(conn net.Conn, options *Options) *Client {
 	if options == nil {
 		options = &Options{}
@@ -196,9 +195,9 @@ func New(conn net.Conn, options *Options) *Client {
 	return client
 }
 
-// NewStartTLS 创建一个新的 IMAP 客户端，使用 STARTTLS。
-//
-// nil 选项指针等效于零选项值。
+// NewStartTLS 创建一个使用 STARTTLS 升级的 IMAP 客户端。
+// 先建立明文连接，然后通过 STARTTLS 命令升级到 TLS。
+// nil 的 options 等同于零值。
 func NewStartTLS(conn net.Conn, options *Options) (*Client, error) {
 	if options == nil {
 		options = &Options{}
@@ -228,7 +227,8 @@ func DialInsecure(address string, options *Options) (*Client, error) {
 	return New(conn, options), nil // 创建并返回客户端
 }
 
-// DialTLS 连接到使用隐式 TLS 的 IMAP 服务器。
+// DialTLS 通过 TLS 连接到 IMAP 服务器（通常是 993 端口）。
+// 使用隐式 TLS，连接从一开始就是加密的。
 func DialTLS(address string, options *Options) (*Client, error) {
 	tlsConfig := options.tlsConfig() // 获取 TLS 配置
 	if tlsConfig.NextProtos == nil {
@@ -242,7 +242,8 @@ func DialTLS(address string, options *Options) (*Client, error) {
 	return New(conn, options), nil // 创建并返回客户端
 }
 
-// DialStartTLS 连接到使用 STARTTLS 的 IMAP 服务器。
+// DialStartTLS 连接到 IMAP 服务器（通常是 143 端口）并使用 STARTTLS 升级到 TLS。
+// 连接首先以明文建立，然后通过 STARTTLS 命令升级。
 func DialStartTLS(address string, options *Options) (*Client, error) {
 	if options == nil {
 		options = &Options{}
@@ -1108,7 +1109,9 @@ func (c *Client) Logout() *Command {
 	return &cmd.Command
 }
 
-// Login 发送 LOGIN 命令。
+// Login 发送 LOGIN 命令（RFC 9051 第 6.2.2 节）。
+// 使用明文用户名和密码进行身份认证。
+// 注意：在不安全的连接上使用 LOGIN 有安全风险。
 func (c *Client) Login(username, password string) *Command {
 	cmd := &loginCommand{}
 	enc := c.beginCommand("LOGIN", cmd)             // 开始登录命令

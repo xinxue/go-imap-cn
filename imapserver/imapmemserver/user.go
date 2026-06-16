@@ -1,3 +1,7 @@
+// Package imapmemserver 提供用户（User）的表示和管理。
+//
+// User 表示一个 IMAP 用户，包含认证信息和个人邮箱集合。
+// 支持邮箱的 CRUD 操作以及订阅管理。
 package imapmemserver
 
 import (

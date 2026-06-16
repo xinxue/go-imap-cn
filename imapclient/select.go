@@ -5,7 +5,9 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal"
 )
 
-// Select 发送 SELECT 或 EXAMINE 命令。
+// Select 发送 SELECT 或 EXAMINE 命令（RFC 9051 第 6.3.1 节）。
+// 选中指定邮箱以进行消息操作。如果 options.ReadOnly 为 true，
+// 则发送 EXAMINE（只读选中）。返回的 SelectCommand 包含邮箱元数据。
 //
 // nil 的选项指针等同于零选项值。
 func (c *Client) Select(mailbox string, options *imap.SelectOptions) *SelectCommand {
@@ -24,7 +26,8 @@ func (c *Client) Select(mailbox string, options *imap.SelectOptions) *SelectComm
 	return cmd // 返回选择命令
 }
 
-// Unselect 发送 UNSELECT 命令。
+// Unselect 发送 UNSELECT 命令（RFC 3691，已纳入 IMAP4rev2）。
+// 取消当前选中的邮箱，不执行隐式 EXPUNGE。
 //
 // 此命令要求支持 IMAP4rev2 或 UNSELECT 扩展。
 func (c *Client) Unselect() *Command {
@@ -33,9 +36,8 @@ func (c *Client) Unselect() *Command {
 	return &cmd.Command                   // 返回命令
 }
 
-// UnselectAndExpunge 发送 CLOSE 命令。
-//
-// CLOSE 隐式执行静默 EXPUNGE 命令。
+// UnselectAndExpunge 发送 CLOSE 命令（RFC 9051 第 6.3.2 节）。
+// 关闭当前选中的邮箱，并在关闭前隐式执行 EXPUNGE（永久删除 \Deleted 消息）。
 func (c *Client) UnselectAndExpunge() *Command {
 	cmd := &unselectCommand{}          // 创建 UNSELECT 命令
 	c.beginCommand("CLOSE", cmd).end() // 开始并结束命令

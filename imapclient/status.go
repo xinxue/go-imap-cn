@@ -31,9 +31,10 @@ func statusItems(options *imap.StatusOptions) []string {
 	return l
 }
 
-// Status 发送一个 STATUS 命令。
+// Status 发送 STATUS 命令（RFC 9051 第 6.3.10 节）。
+// 查询指定邮箱的状态信息。options 指定要查询的属性（消息数、UIDNext 等）。
 //
-// 一个 nil 的选项指针相当于零选项值。
+// nil 的 options 等同于零值。
 func (c *Client) Status(mailbox string, options *imap.StatusOptions) *StatusCommand {
 	if options == nil {
 		options = new(imap.StatusOptions) // 如果选项为 nil，则创建新选项

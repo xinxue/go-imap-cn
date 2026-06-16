@@ -1,3 +1,4 @@
+// Package imapserver 提供会话状态跟踪器，用于管理 IMAP 会话的邮箱状态。
 package imapserver
 
 import (

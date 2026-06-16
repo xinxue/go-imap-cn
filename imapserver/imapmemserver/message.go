@@ -1,3 +1,7 @@
+// Package imapmemserver 提供消息（message）的表示和操作。
+//
+// message 表示单封 IMAP 邮件，包含元数据（UID、时间戳、标志）和内容。
+// 支持 FETCH 数据的提取、STORE 标志的修改和 SEARCH 条件的匹配。
 package imapmemserver
 
 import (

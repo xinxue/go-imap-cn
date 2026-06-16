@@ -6,7 +6,11 @@ import (
 	"github.com/luhaoyun888/go-imap-cn"
 )
 
-// Enable 发送 ENABLE 命令。
+// Enable 发送 ENABLE 命令（RFC 5161）。
+// 启用指定的 IMAP 扩展。已知支持的扩展包括：
+// IMAP4rev2、UTF8=ACCEPT、METADATA、METADATA-SERVER。
+// 其他扩展会立即返回错误。
+//
 // 该命令需要支持 IMAP4rev2 或 ENABLE 扩展。
 // 参数：
 //

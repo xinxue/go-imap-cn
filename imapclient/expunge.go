@@ -4,15 +4,17 @@ import (
 	"github.com/luhaoyun888/go-imap-cn"
 )
 
-// Expunge 发送 EXPUNGE 命令。
+// Expunge 发送 EXPUNGE 命令（RFC 9051 第 6.3.7 节）。
+// 永久删除所有标记了 \Deleted 标志的消息。
+// 调用者必须完全消费返回的 ExpungeCommand（通过 Next/Close/Collect）。
 func (c *Client) Expunge() *ExpungeCommand {
 	cmd := &ExpungeCommand{seqNums: make(chan uint32, 128)} // 创建一个 EXPUNGE 命令
 	c.beginCommand("EXPUNGE", cmd).end()                    // 开始命令
 	return cmd
 }
 
-// UIDExpunge 发送 UID EXPUNGE 命令。
-//
+// UIDExpunge 发送 UID EXPUNGE 命令（RFC 4315）。
+// 永久删除指定的 UID 集合中的消息。
 // 此命令要求支持 IMAP4rev2 或 UIDPLUS 扩展。
 func (c *Client) UIDExpunge(uids imap.UIDSet) *ExpungeCommand {
 	cmd := &ExpungeCommand{seqNums: make(chan uint32, 128)} // 创建一个 UID EXPUNGE 命令

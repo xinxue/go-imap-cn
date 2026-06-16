@@ -7,7 +7,8 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// GetQuota 发送 GETQUOTA 命令。
+// GetQuota 发送 GETQUOTA 命令（RFC 9208）。
+// 查询指定配额根的资源使用情况和限制。
 //
 // 此命令要求支持 QUOTA 扩展。
 func (c *Client) GetQuota(root string) *GetQuotaCommand {
@@ -18,7 +19,8 @@ func (c *Client) GetQuota(root string) *GetQuotaCommand {
 	return cmd
 }
 
-// GetQuotaRoot 发送 GETQUOTAROOT 命令。
+// GetQuotaRoot 发送 GETQUOTAROOT 命令（RFC 9208）。
+// 查询与指定邮箱关联的配额根及其资源限制。
 //
 // 此命令要求支持 QUOTA 扩展。
 func (c *Client) GetQuotaRoot(mailbox string) *GetQuotaRootCommand {
@@ -29,7 +31,8 @@ func (c *Client) GetQuotaRoot(mailbox string) *GetQuotaRootCommand {
 	return cmd
 }
 
-// SetQuota 发送 SETQUOTA 命令。
+// SetQuota 发送 SETQUOTA 命令（RFC 9208）。
+// 设置指定配额根的资源限制。limits 为资源类型到限制值的映射。
 //
 // 此命令要求支持 SETQUOTA 扩展。
 func (c *Client) SetQuota(root string, limits map[imap.QuotaResourceType]int64) *Command {

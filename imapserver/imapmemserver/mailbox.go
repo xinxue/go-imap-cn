@@ -1,3 +1,9 @@
+// Package imapmemserver 提供了基于内存的 IMAP 邮箱存储实现。
+//
+// Mailbox 表示一个 IMAP 邮箱，管理消息的存储、检索和删除。
+// 支持并发访问（通过互斥锁保护），可安全地在多个 goroutine 中使用。
+//
+// MailboxView 提供邮箱的会话视图，每个视图维护自己的状态跟踪器。
 package imapmemserver
 
 import (

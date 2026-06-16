@@ -7,7 +7,8 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// Namespace 发送 NAMESPACE 命令。
+// Namespace 发送 NAMESPACE 命令（RFC 2342，已纳入 IMAP4rev2）。
+// 查询服务器上的命名空间信息。返回个人、其他用户和共享命名空间。
 //
 // 此命令要求支持 IMAP4rev2 或 NAMESPACE 扩展。
 func (c *Client) Namespace() *NamespaceCommand {

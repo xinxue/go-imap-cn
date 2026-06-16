@@ -1,3 +1,11 @@
+// imapmemserver 是一个基于内存的 IMAP 服务器示例。
+//
+// 本程序启动一个简单的 IMAP4rev2 服务器，所有数据存储在内存中。
+// 支持 PLAIN 认证、基本邮箱操作和消息存储。适用于测试和开发。
+//
+// 用法：
+//
+//	imapmemserver [-addr :143] [-tls :993] [-cert cert.pem] [-key key.pem]
 package main
 
 import (

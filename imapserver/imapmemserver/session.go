@@ -1,3 +1,7 @@
+// Package imapmemserver 提供用户会话（UserSession）的实现。
+//
+// UserSession 实现了 imapserver.SessionIMAP4rev2 接口，
+// 处理用户级别的 IMAP 操作，包括邮箱选择、消息操作和更新轮询。
 package imapmemserver
 
 import (

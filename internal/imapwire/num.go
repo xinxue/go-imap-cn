@@ -1,3 +1,4 @@
+// Package imapwire 提供 IMAP 数字编号（序列号/UID）的类型定义和解析工具。
 package imapwire
 
 import (

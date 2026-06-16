@@ -1,4 +1,16 @@
-// imapmemserver包实现了一个内存中的IMAP服务器。
+// Package imapmemserver 实现了一个完整的内存 IMAP4rev2 服务器。
+//
+// 本包提供了基于内存的 IMAP 服务器后端，实现了 imapserver.Session 接口。
+// 所有数据（用户、邮箱、消息）存储在内存中，服务器重启后数据丢失。
+// 适用于测试、开发和演示场景。
+//
+// 支持的 IMAP4rev2 特性：
+//   - 基本邮箱操作（CREATE、DELETE、RENAME）
+//   - 消息操作（APPEND、COPY、MOVE、STORE、EXPUNGE）
+//   - 搜索与排序（SEARCH、SORT）
+//   - 状态查询（STATUS、LIST）
+//   - 空闲通知（IDLE）
+//   - 命名空间（NAMESPACE）
 package imapmemserver
 
 import (

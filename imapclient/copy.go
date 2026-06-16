@@ -7,15 +7,9 @@ import (
 	"github.com/luhaoyun888/go-imap-cn/internal/imapwire"
 )
 
-// Copy 发送 COPY 命令。
-// 参数：
-//
-//	numSet - 要复制的邮件编号集合。
-//	mailbox - 目标邮箱的名称。
-//
-// 返回值：
-//
-//	*CopyCommand - 复制命令的实例，用于后续操作。
+// Copy 发送 COPY 命令（RFC 9051 第 6.3.6 节）。
+// 将 numSet 中指定的消息复制到目标邮箱。
+// 返回的 CopyCommand 可通过 Wait 获取复制结果数据（UID 映射）。
 func (c *Client) Copy(numSet imap.NumSet, mailbox string) *CopyCommand {
 	cmd := &CopyCommand{}                                                       // 创建一个新的 CopyCommand 实例
 	enc := c.beginCommand(uidCmdName("COPY", imapwire.NumSetKind(numSet)), cmd) // 开始 COPY 命令

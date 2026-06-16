@@ -8,14 +8,13 @@ import (
 
 const idleRestartInterval = 28 * time.Minute // IDLE 命令重启间隔
 
-// Idle 发送 IDLE 命令。
+// Idle 发送 IDLE 命令（RFC 2177，已纳入 IMAP4rev2）。
+// 进入空闲模式，服务器可以随时发送单方面通知（如新邮件到达）。
+// 在 IDLE 运行期间，不能发送其他命令。
+// 调用者必须调用 IdleCommand.Close 停止 IDLE。
+// IDLE 命令每 28 分钟自动重启，以防止不活动超时断开连接。
 //
-// 与其他命令不同，此方法会阻塞，直到服务器确认该命令。
-// 成功后，IDLE 命令将运行，其他命令无法发送。
-// 调用者必须调用 IdleCommand.Close 来停止 IDLE 并解除客户端的阻塞。
-//
-// 此命令要求支持 IMAP4rev2 或 IDLE 扩展。IDLE
-// 命令会自动重启，以避免因不活动超时而断开连接。
+// 此命令要求支持 IMAP4rev2 或 IDLE 扩展。
 func (c *Client) Idle() (*IdleCommand, error) {
 	child, err := c.idle() // 发送 IDLE 命令
 	if err != nil {
